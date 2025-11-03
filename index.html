@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0B0B0B"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  <title>Senioridade Plena - MVP</title>
+  <style>
+    :root { --phone-width: 400px; --phone-height: 850px; --phone-radius: 30px; font-family: 'Montserrat', sans-serif; }
+    body { background-color: #1f2937; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+    .phone-frame { width: var(--phone-width); height: var(--phone-height); border: 8px solid #333; border-radius: var(--phone-radius); box-shadow: 0 20px 50px rgba(0,0,0,0.9), inset 0 0 10px rgba(255,255,255,0.1); background-color: #000; position: relative; overflow: hidden; }
+    .phone-screen { width: 100%; height: 100%; position: relative; overflow: hidden; }
+    .status-bar { position: absolute; top: 0; left: 0; width: 100%; height: 25px; padding: 0 15px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: #fff; background-color: #000; z-index: 5; }
+    .nav-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 45px; display: flex; justify-content: space-around; align-items: center; background-color: #1c1c1c; border-top: 1px solid #282828; z-index: 5; }
+    .nav-icon { font-size: 20px; color: #999; cursor: pointer; padding: 5px; border-radius: 50%; transition: color 0.2s, background-color 0.2s, transform 0.1s; }
+    .nav-icon:hover { color: #fff; background-color: #333; }
+    .nav-icon:active { transform: scale(0.9); }
+    .screen-content { width: 100%; height: calc(100% - 70px); position: absolute; top: 25px; left: 0; display: none; flex-direction: column; color: #fff; padding: 10px 20px; box-sizing: border-box; background-color: #0B0B0B; }
+    .time { font-size: 80px; font-weight: 700; }
+    .date { font-size: 20px; opacity: 0.9; }
+    .sos-button { position: absolute; bottom: 40px; right: 40px; padding: 8px 16px; border: 2px solid #FFFFFF; border-radius: 8px; cursor: pointer; animation: pulse-red 1s infinite; transition: background-color 0.1s; }
+    .sos-button:active { background-color: rgba(255,0,0,0.4); transform: scale(0.98); }
+    @keyframes pulse-red { 0%{border-color:#FFF;box-shadow:0 0 5px rgba(255,255,255,0.5)}50%{border-color:#F00;box-shadow:0 0 15px #F00}100%{border-color:#FFF;box-shadow:0 0 5px rgba(255,255,255,0.5)} }
+    .sos-text { font-size: 24px; font-weight: 700; margin: 0; color: #FFFFFF; }
+    .notification-box-wrapper { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; outline: none; }
+    .notification-box { width: 90%; background-color: #1A1D1F; border: 3px solid #FFD700; border-radius: 15px; padding: 25px 15px; box-shadow: 0 4px 15px rgba(255,215,0,0.2); transition: transform 0.2s, box-shadow 0.2s; }
+    .screen-2 .title { font-size: 32px; margin-bottom: 20px; }
+    .screen-2 .message { font-size: 24px; color: #FFD700; font-weight: 600; }
+    @media (hover: hover) and (pointer: fine) { .notification-box-wrapper:hover .notification-box{ transform: translateY(-10px); box-shadow: 0 8px 25px rgba(255,215,0,0.4)} .notification-box-wrapper:hover .hover-hint{ opacity:1; transform:translateY(0)} }
+    @media (hover: none), (pointer: coarse) { .hover-hint{ opacity:1 !important; transform:translateY(0) !important } }
+    .hover-hint { position: absolute; bottom: 20%; width: 80%; padding: 8px; background-color: rgba(255,255,255,0.95); border-radius: 8px; color: #1A1D1F; font-size: 14px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease-in-out, transform 0.3s; transform: translateY(10px); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .notification-box-wrapper:focus-visible .notification-box { box-shadow: 0 0 0 3px #FFD700, 0 8px 25px rgba(255,215,0,0.4); }
+    .screen-3 { background-color: #121212; }
+    .screen-3 .header h1 { font-size: 24px; font-weight: bold; margin: 0; padding: 10px 0; }
+    .medication-image-container { margin: 10px 20px; background-color: #000; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid #fff; height: 180px; box-shadow: 0 0 10px rgba(255,255,255,0.1); }
+    .medication-image { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+    .voice-instruction { text-align: center; padding: 15px; margin: 15px 15px; background-color: #1a1a1a; border-radius: 15px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
+    .voice-indicator i { font-size: 24px; margin-right: 10px; color: #ff5722; }
+    .voice-indicator p { font-size: 18px; margin: 0; color: #ccc; }
+    .instruction-text { font-size: 28px; font-weight: 700; margin: 8px 0; }
+    .voice-confirmation { display: flex; justify-content: space-around; padding: 20px 20px; }
+    .voice-option { display: flex; flex-direction: column; align-items: center; width: 45%; cursor: pointer; padding: 10px; border-radius: 15px; transition: transform 0.2s, box-shadow 0.2s; }
+    .voice-option:hover { box-shadow: 0 0 15px rgba(255,255,255,0.1); }
+    .voice-option:active { transform: scale(0.95); }
+    .voice-option-text { font-size: 36px; font-weight: bold; color: #FFD700; margin: 5px 0; }
+    .voice-option-icon { font-size: 36px; margin-bottom: 5px; }
+    .yes-option { color: #4CAF50; }
+    .no-option { color: #FF5252; }
+    .screen-4 { background-color: #0F9A36; justify-content: center; align-items: center; }
+    .confirmation-text { font-size: 48px; font-weight: 900; line-height: 1.2; margin-bottom: 20px; }
+    .next-time { font-size: 36px; font-weight: 600; }
+    .screen-5 { background-color: #0B0B0B; }
+    .screen-5 .header-title { font-size: 18px; opacity: 0.8; padding: 20px 0 0 0; }
+    .circle { width: 200px; height: 200px; background-color: #22C55E; border-radius: 50%; border: 3px solid #FFFFFF; box-shadow: 0 0 20px rgba(34,197,94,0.5); }
+    .status-text { font-size: 28px; font-weight: 700; margin-top: 15px; }
+    .flex-center { display: flex; justify-content: center; align-items: center; flex: 1; }
+    .flex-col { flex-direction: column; }
+    .mvp-actions { position: absolute; top: 30px; right: 20px; z-index: 6; display: flex; gap: 8px; }
+    .mvp-btn { font-size: 12px; padding: 6px 10px; border-radius: 8px; border: 1px solid #444; background: #1A1D1F; color: #fff; cursor: pointer; }
+    .mvp-btn:focus-visible { outline: 3px solid #FFD700; }
+  </style>
+</head>
+<body>
+<div class="phone-frame">
+  <div class="phone-screen" id="app-container">
+
+    <!-- Barra de status -->
+    <div class="status-bar">
+      <span>10:08</span>
+      <div>
+        <i class="fa-solid fa-signal"></i>
+        <i class="fa-solid fa-wifi ml-1"></i>
+        <span class="ml-1">85%</span>
+      </div>
+    </div>
+
+    <!-- Ações MVP (instalar / notificações) -->
+    <div class="mvp-actions">
+      <button id="btnInstall" class="mvp-btn" hidden>Instalar</button>
+      <button id="btnNotify" class="mvp-btn">Ativar notificações</button>
+    </div>
+
+    <!-- Tela 1 -->
+    <div id="screen-1" class="screen-content flex-col justify-between" style="display: none;">
+      <div class="flex-center flex-col flex-1">
+        <p class="time">14:30</p>
+        <p class="date">Domingo, 3 de novembro</p>
+      </div>
+      <div class="sos-button" onclick="handleSOSClick()" role="button" aria-label="Atalho de emergência SOS" tabindex="0">
+        <p class="sos-text">SOS</p>
+      </div>
+    </div>
+
+    <!-- Tela 2: alerta -->
+    <div id="screen-2" class="screen-content flex-col flex-center" style="display: none;">
+      <div id="notifWrapper" class="notification-box-wrapper cursor-pointer"
+           role="button" tabindex="0" aria-label="Iniciar confirmação do remédio" onclick="nextScreen()">
+        <div class="notification-box text-white">
+          <p class="title text-center">Alerta de Remédio</p>
+          <p class="message text-center">Voz Personalizada: Tomar Remédio</p>
+        </div>
+        <p class="hover-hint">Clique ou pressione Enter/Espaço para iniciar</p>
+      </div>
+    </div>
+
+    <!-- Tela 3: confirmação -->
+    <div id="screen-3" class="screen-content flex-col" style="background-color: #121212; display: none;">
+      <div class="header text-center">
+        <h1>Senioridade Plena</h1>
+      </div>
+      <div class="medication-image-container">
+        <img id="medicationImage" alt="Medicamento a ser tomado" class="medication-image"
+             src="src/Remedio.webp"
+             onerror="this.onerror=null; this.src='https://placehold.co/400x180/111/FFF?text=Remédio+Indisponível'"/>
+      </div>
+      <div class="voice-instruction">
+        <div class="voice-indicator flex items-center justify-center mb-3">
+          <i class="fa-solid fa-microphone text-2xl mr-2"></i>
+          <p>Modo Escuta</p>
+        </div>
+        <p class="instruction-text">É hora de tomar seu remédio.</p>
+        <p class="instruction-text">Você tomou este medicamento?</p>
+        <p class="instruction-text">Diga SIM ou NÃO</p>
+        <div class="flex justify-center mt-2">
+          <button id="btnVoice" class="mvp-btn">Ouvir “sim/não”</button>
+        </div>
+      </div>
+      <div class="voice-confirmation">
+        <div class="voice-option" onclick="confirmMedication(true)" role="button" tabindex="0" aria-label="Confirmar que tomou">
+          <i class="fa-solid fa-circle-check voice-option-icon yes-option"></i>
+          <p class="voice-option-text">SIM</p>
+        </div>
+        <div class="voice-option" onclick="confirmMedication(false)" role="button" tabindex="0" aria-label="Confirmar que não tomou">
+          <i class="fa-solid fa-circle-xmark voice-option-icon no-option"></i>
+          <p class="voice-option-text">NÃO</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela 4 -->
+    <div id="screen-4" class="screen-content flex-col flex-center" style="background-color: #0F9A36; display: none;">
+      <div class="content flex-center flex-col p-10">
+        <p class="confirmation-text">REGISTRADO!</p>
+        <p class="next-time">Próximo horário: 14:00</p>
+      </div>
+    </div>
+
+    <!-- Tela 5: relatório simples -->
+    <div id="screen-5" class="screen-content flex-col" style="background-color: #0B0B0B; display: none;">
+      <div class="header text-center">
+        <p class="header-title">Senioridade Plena - Relatório</p>
+      </div>
+      <div class="content flex-center flex-col flex-1">
+        <div class="circle-container flex-center mb-8">
+          <div class="circle"></div>
+        </div>
+        <p id="statusText" class="status-text">Adesão: OK</p>
+      </div>
+    </div>
+
+    <!-- Navegação -->
+    <div class="nav-bar">
+      <i class="fa-solid fa-square nav-icon" title="Recentes" onclick="goToHome()"></i>
+      <i class="fa-solid fa-circle nav-icon" title="Início" onclick="goToHome()"></i>
+      <i class="fa-solid fa-chevron-left nav-icon" title="Voltar" onclick="goBack()"></i>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Estado e telas
+  const screens = ['screen-1', 'screen-2', 'screen-3', 'screen-4', 'screen-5'];
+  let currentScreenIndex = 0;
+  let notificationTimeout;
+  let autoFlowActive = false;
+
+  // Relógio status bar
+  function updateTime() {
+    const now = new Date();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    document.querySelector('.status-bar span').textContent = `${hours}:${minutes}`;
+  }
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // Service Worker (HTTPS no GitHub Pages)
+  async function registerSW() {
+    if ('serviceWorker' in navigator) {
+      try { await navigator.serviceWorker.register('./service-worker.js'); } catch(e) { console.log('SW erro:', e); }
+    }
+  }
+
+  // A2HS (instalação)
+  let deferredPrompt;
+  const btnInstall = document.getElementById('btnInstall');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btnInstall.hidden = false;
+  });
+  btnInstall?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    btnInstall.hidden = true;
+  });
+
+  // Notificações
+  async function requestNotifyPermission() {
+    if (!('Notification' in window)) return 'unsupported';
+    try { return await Notification.requestPermission(); } catch { return 'error'; }
+  }
+  document.getElementById('btnNotify')?.addEventListener('click', async () => {
+    const res = await requestNotifyPermission();
+    console.log('Permissão de notificação:', res);
+  });
+
+  function showLocalNotification(title, body) {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      new Notification(title, { body, tag: 'lembrete-remedio' });
+    }
+  }
+
+  // TTS
+  function speak(text) {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR';
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  // Voz: reconhecimento simples de sim/não
+  function listenYesNo() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert('Reconhecimento de voz não suportado neste navegador.'); return; }
+    const rec = new SR();
+    rec.lang = 'pt-BR';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (e) => {
+      const said = e.results[0][0].transcript.toLowerCase();
+      if (said.includes('sim')) confirmMedication(true);
+      else if (said.includes('não') || said.includes('nao')) confirmMedication(false);
+      else alert('Não entendi. Diga “sim” ou “não”.');
+    };
+    rec.start();
+  }
+  document.getElementById('btnVoice')?.addEventListener('click', listenYesNo);
+
+  // Exibir tela
+  function showScreen(screenId) {
+    screens.forEach(id => {
+      const screen = document.getElementById(id);
+      if (screen) screen.style.display = (id === screenId) ? 'flex' : 'none';
+    });
+    currentScreenIndex = screens.indexOf(screenId);
+    clearTimeout(notificationTimeout);
+
+    // Agendar "notificação" da tela 2 quando na tela 1
+    if (screenId === 'screen-1' && !autoFlowActive) {
+      notificationTimeout = setTimeout(() => {
+        showScreen('screen-2');
+      }, 3000);
+    }
+
+    // Ao entrar na Tela 2, simular alerta com notificação local e voz
+    if (screenId === 'screen-2') {
+      showLocalNotification('Hora do remédio', 'Você tomou este medicamento?');
+      speak('Alerta de remédio. Toque para confirmar.');
+    }
+
+    // Ao entrar na Tela 3, falar instrução
+    if (screenId === 'screen-3') {
+      speak('É hora de tomar seu remédio. Você tomou este medicamento? Diga sim ou não.');
+    }
+
+    // Ao entrar na Tela 5, atualizar adesão
+    if (screenId === 'screen-5') {
+      updateAdesaoStatus();
+    }
+  }
+
+  function nextScreen() {
+    if (currentScreenIndex === 1) showScreen('screen-3');
+  }
+
+  function goToHome() {
+    clearTimeout(notificationTimeout);
+    autoFlowActive = false;
+    showScreen('screen-1');
+  }
+
+  function handleSOSClick() { goToHome(); }
+
+  function goBack() {
+    if (currentScreenIndex > 0) {
+      const previousScreenId = screens[currentScreenIndex - 1];
+      autoFlowActive = false;
+      showScreen(previousScreenId);
+    }
+  }
+
+  // Persistência simples de confirmações
+  function saveAdesao(ok) {
+    const key = 'adesao';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push({ ok, at: new Date().toISOString() });
+    localStorage.setItem(key, JSON.stringify(arr));
+  }
+
+  function updateAdesaoStatus() {
+    const key = 'adesao';
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    const total = arr.length;
+    const sim = arr.filter(x => x.ok).length;
+    const status = total ? `Adesão: ${sim}/${total} confirmações` : 'Sem confirmações ainda';
+    const el = document.getElementById('statusText');
+    if (el) el.textContent = status;
+  }
+
+  function confirmMedication(confirmed) {
+    clearTimeout(notificationTimeout);
+    autoFlowActive = true;
+    saveAdesao(confirmed);
+    if (confirmed) {
+      showScreen('screen-4');
+      setTimeout(() => { showScreen('screen-5'); }, 2000);
+      setTimeout(() => { autoFlowActive = false; showScreen('screen-1'); }, 5000);
+    } else {
+      autoFlowActive = false;
+      showScreen('screen-1');
+    }
+  }
+
+  // Teclado: Enter/Espaço na notificação e nos botões SIM/NÃO
+  window.addEventListener('DOMContentLoaded', () => {
+    registerSW();
+    const wrapper = document.getElementById('notifWrapper');
+    if (wrapper) {
+      wrapper.addEventListener('keydown', (e) => {
+        const code = e.code || e.key;
+        if (code === 'Enter' || code === 'Space' || code === ' ') { e.preventDefault(); nextScreen(); }
+      });
+    }
+    document.querySelectorAll('.voice-option').forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        const code = e.code || e.key;
+        if (code === 'Enter' || code === 'Space' || code === ' ') { e.preventDefault(); el.click(); }
+      });
+    });
+    showScreen('screen-1');
+  });
+</script>
+</body>
+</html>
